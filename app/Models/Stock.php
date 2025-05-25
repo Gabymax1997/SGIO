@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Stock extends Model
+{
+     protected $table = 'stocks'; // Nombre exacto de la tabla
+    public $timestamps = false; 
+    protected $fillable = ['producto', 'detalle', 'cantidad', 'fecha_vencimiento'];
+
+
+}
