@@ -21,6 +21,10 @@
 </head>
 <body>
     <h1 style="text-align:center;">Listado de Stocks</h1>
+    @if(session('success'))
+    <p style="text-align:center; color: green;">{{ session('success') }}</p>
+@endif
+
     <table>
         <thead>
             <tr>
@@ -28,23 +32,33 @@
                 <th>Detalle</th>
                 <th>Cantidad</th>
                 <th>Fecha de Vencimiento</th>
+                <th>Acciones</th>
+
 
             </tr>
         </thead>
         <tbody>
-            @forelse($stocks as $stock)
-                <tr>
-                    <td>{{ $stock->producto }}</td>
-                    <td>{{ $stock->detalle }}</td>
-                    <td>{{ $stock->cantidad }}</td>
-                    <td>{{ $stock->fecha_vencimiento}}</td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="3" style="text-align:center;">No hay datos disponibles</td>
-                </tr>
-            @endforelse
-        </tbody>
+    @forelse($stocks as $stock)
+    <tr>
+        <td>{{ $stock->producto }}</td>
+        <td>{{ $stock->detalle }}</td>
+        <td>{{ $stock->cantidad }}</td>
+        <td>{{ $stock->fecha_vencimiento }}</td>
+        <td>
+            <form action="{{ route('stocks.destroy', $stock->stock_id) }}" method="POST" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este producto?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit">Eliminar</button>
+            </form>
+        </td>
+    </tr>
+    @empty
+    <tr>
+        <td colspan="5" style="text-align:center;">No hay datos disponibles</td>
+    </tr>
+    @endforelse
+</tbody>
+
     </table>
 </body>
 </html>
@@ -70,3 +84,29 @@
     <button type="submit">Guardar</button>
 </form>
 
+<div style="text-align:center; margin: 20px;">
+    <a href="{{ url('/') }}">
+        <button type="button">Volver a Inicio</button>
+    </a>
+</div>
+<h2 style="text-align:center;">Totales por Producto</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse($totalesPorProducto as $item)
+        <tr>
+            <td>{{ $item->producto }}</td>
+            <td>{{ $item->total }}</td>
+        </tr>
+        @empty
+        <tr>
+            <td colspan="2" style="text-align:center;">No hay datos disponibles</td>
+        </tr>
+        @endforelse
+    </tbody>
+</table>

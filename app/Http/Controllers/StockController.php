@@ -9,9 +9,12 @@ class StockController extends Controller
 {
     public function index()
     {
-         $stocks = DB::table('stocks')->paginate(20); // muestra 20 por página
- // o Stock::all() si usas modelo Eloquent
-    return view('stocks.index', compact('stocks'));
+         $stocks = Stock::all();
+  $totalesPorProducto = DB::table('stocks')
+        ->select('producto', DB::raw('SUM(cantidad) as total'))
+        ->groupBy('producto')
+        ->get();
+         return view('stocks.index', compact('stocks','totalesPorProducto'));
     }//
 
 public function store(Request $request)
@@ -33,6 +36,13 @@ public function store(Request $request)
     return redirect()->route('stocks.index');
 }
 
+public function destroy($id)
+{
+    $stock = Stock::findOrFail($id);
+    $stock->delete();
+
+    return redirect()->route('stocks.index')->with('success', 'Producto eliminado correctamente');
+}
 
 }
 
