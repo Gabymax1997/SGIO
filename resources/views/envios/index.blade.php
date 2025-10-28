@@ -52,11 +52,6 @@
             cursor: pointer;
             font-size: 1.1em;
         }
-
-        .add-link {
-            text-align: center;
-            margin-top: 20px;
-        }
     </style>
 </head>
 <body>
@@ -113,7 +108,7 @@
     </table>
 
     <div style="text-align:center; margin-top: 20px;">
-        {{ $envios->links() }}
+        {!! $envios->links() !!}
     </div>
 
 </body>

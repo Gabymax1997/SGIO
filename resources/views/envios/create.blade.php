@@ -12,26 +12,7 @@
         </div>
     @endif
 
-    {{-- Producto --}}
-    <label for="producto">Producto:</label>
-    <select name="producto" id="producto" required>
-        <option value="">Seleccionar producto</option>
-        @foreach($productos as $producto)
-            <option value="{{ $producto->nombre }}" {{ old('producto') == $producto->nombre ? 'selected' : '' }}>
-                {{ $producto->nombre ? ucfirst($producto->nombre) : '[Sin nombre]' }} ({{ $producto->total ?? 0 }} disponibles)
-            </option>
-        @endforeach
-    </select>
-
-    {{-- Detalle --}}
-    <label for="detalle">Detalle:</label>
-    <input type="text" id="detalle" name="detalle" value="{{ old('detalle') }}" required>
-
-    {{-- Cantidad --}}
-    <label for="cantidad">Cantidad:</label>
-    <input type="number" id="cantidad" name="cantidad" min="1" value="{{ old('cantidad') }}" required>
-
-    {{-- Centro de Salud (id_servicios) --}}
+    {{-- Centro de Salud --}}
     <label for="id_servicios">Centro de Salud:</label>
     <select name="id_servicios" id="id_servicios" required>
         <option value="">Seleccionar centro de salud</option>
@@ -42,6 +23,69 @@
         @endforeach
     </select>
 
-    {{-- Botón --}}
-    <button type="submit">Agregar Envío</button>
+    <hr>
+
+    {{-- Contenedor de productos --}}
+    <div id="productos">
+        <div class="producto">
+            {{-- Producto --}}
+            <label>Producto:</label>
+            <select name="productos[0][producto]" required>
+                <option value="">Seleccionar producto</option>
+                @foreach($productos as $producto)
+                    <option value="{{ $producto->nombre }}">
+                        {{ $producto->nombre ? ucfirst($producto->nombre) : '[Sin nombre]' }} ({{ $producto->total ?? 0 }} disponibles)
+                    </option>
+                @endforeach
+            </select>
+
+            {{-- Detalle --}}
+            <label>Detalle:</label>
+            <input type="text" name="productos[0][detalle]" required>
+
+            {{-- Cantidad --}}
+            <label>Cantidad:</label>
+            <input type="number" name="productos[0][cantidad]" min="1" required>
+
+            <hr>
+        </div>
+    </div>
+
+    {{-- Botón para agregar más productos --}}
+    <button type="button" id="agregarProducto">+ Agregar otro producto</button>
+
+    {{-- Botón de envío --}}
+    <button type="submit">Guardar Envío</button>
 </form>
+
+<script>
+let index = 1;
+
+document.getElementById('agregarProducto').addEventListener('click', function() {
+    const contenedor = document.getElementById('productos');
+    const nuevo = document.createElement('div');
+    nuevo.classList.add('producto');
+    nuevo.innerHTML = `
+        <label>Producto:</label>
+        <select name="productos[${index}][producto]" required>
+            <option value="">Seleccionar producto</option>
+            @foreach($productos as $producto)
+                <option value="{{ $producto->nombre }}">
+                    {{ $producto->nombre ? ucfirst($producto->nombre) : '[Sin nombre]' }} ({{ $producto->total ?? 0 }} disponibles)
+                </option>
+            @endforeach
+        </select>
+
+        <label>Detalle:</label>
+        <input type="text" name="productos[${index}][detalle]" required>
+
+        <label>Cantidad:</label>
+        <input type="number" name="productos[${index}][cantidad]" min="1" required>
+
+        <button type="button" onclick="this.parentElement.remove()">Eliminar</button>
+        <hr>
+    `;
+    contenedor.appendChild(nuevo);
+    index++;
+});
+</script>

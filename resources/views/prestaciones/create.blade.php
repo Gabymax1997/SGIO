@@ -19,7 +19,8 @@
 
         <div>
             <label for="codigo">Código de Prestación:</label>
-            <input type="text" name="codigo" id="codigo" required value="{{ old('codigo') }}">
+            <input type="number" step="0.1" name="codigo" id="codigo" required value="{{ old('codigo') }}">
+
         </div>
 
         <div>

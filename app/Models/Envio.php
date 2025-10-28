@@ -16,4 +16,9 @@ class Envio extends Model
     {
         return $this->belongsTo(Servicio::class, 'id_servicios', 'id_servicios');
     }
+    public function detalles()
+{
+    return $this->hasMany(EnvioDetalle::class, 'envio_id');
+}
+
 }

@@ -46,7 +46,10 @@ class PrestacionController extends Controller
                 ->where('codigo_prestacion', $request->codigo)
                 ->get();
 
+
+
             foreach ($consumos as $consumo) {
+                
                 $cantidad_a_descontar = $consumo->cantidad * $request->cantidad;
 
                 // Verificamos que haya suficiente stock
@@ -75,5 +78,6 @@ class PrestacionController extends Controller
             DB::rollBack();
             return back()->withErrors(['error' => 'Ocurrió un error: ' . $e->getMessage()]);
         }
+        
     }
 }

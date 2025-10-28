@@ -8,7 +8,8 @@ use App\Http\Controllers\PrestacionController;
 
 Route::get('/', function () {
     return view('template');
-});
+})->middleware('auth')->name('dashboard');
+
 
 
 //stock
@@ -36,3 +37,5 @@ Route::get('/servicios/{id_servicios}/stock', [ServicioController::class, 'mostr
 
 
 Route::resource('prestaciones', PrestacionController::class);
+
+require __DIR__.'/auth.php';

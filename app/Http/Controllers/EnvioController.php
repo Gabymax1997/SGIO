@@ -41,43 +41,51 @@ class EnvioController extends Controller
         return view('envios.create', compact('productos', 'servicios'));
     }
 
-    public function store(Request $request)
-    {
-        // Validación de datos recibidos
-        $request->validate([
-            'producto' => 'required|string',
-            'detalle' => 'required|string',
-            'cantidad' => 'required|integer|min:1',
-            'id_servicios' => 'required|integer|exists:servicios,id_servicios',
-        ]);
+   public function store(Request $request)
+{
+    // Validar campos del formulario
+    $request->validate([
+        'id_servicios' => 'required|integer|exists:servicios,id_servicios',
+        'productos' => 'required|array|min:1',
+        'productos.*.producto' => 'required|string',
+        'productos.*.detalle' => 'required|string',
+        'productos.*.cantidad' => 'required|integer|min:1',
+    ]);
 
-        // Buscar el producto para obtener su id
-        $producto = Producto::where('nombre_producto', $request->producto)->first();
+    foreach ($request->productos as $productoData) {
+        // Buscar el producto por nombre
+        $producto = Producto::where('nombre_producto', $productoData['producto'])->first();
+
         if (!$producto) {
-            return back()->withErrors(['producto' => 'El producto no existe en la tabla productos.']);
+            return back()->withErrors([
+                'producto' => "El producto '{$productoData['producto']}' no existe en la tabla productos."
+            ]);
         }
 
-        // Validar que exista suficiente stock general
-        $total_stock = Stock::where(DB::raw('LOWER(TRIM(producto))'), strtolower(trim($request->producto)))->sum('cantidad');
+        // Verificar stock disponible
+        $total_stock = Stock::where(DB::raw('LOWER(TRIM(producto))'), strtolower(trim($productoData['producto'])))
+            ->sum('cantidad');
 
-        if ($total_stock < $request->cantidad) {
-            return back()->withErrors(['cantidad' => 'No hay suficiente stock disponible.']);
+        if ($total_stock < $productoData['cantidad']) {
+            return back()->withErrors([
+                'cantidad' => "No hay suficiente stock disponible de '{$productoData['producto']}'."
+            ]);
         }
 
-        // Crear el envío con id_producto e id_servicios
+        // Crear el registro de envío
         $envio = new Envio();
-        $envio->producto = $request->producto;
-        $envio->id_producto = $producto->id_producto; // Asignamos el id del producto
-        $envio->detalle = $request->detalle;
-        $envio->cantidad = $request->cantidad;
+        $envio->producto = $productoData['producto'];
+        $envio->id_producto = $producto->id_producto;
+        $envio->detalle = $productoData['detalle'];
+        $envio->cantidad = $productoData['cantidad'];
         $envio->id_servicios = $request->id_servicios;
         $envio->recibido = 0;
         $envio->fecha_envio = now();
         $envio->save();
 
-        // Descontar del stock general (tabla Stock)
-        $cantidad_a_descontar = $request->cantidad;
-        $stocks = Stock::where(DB::raw('LOWER(TRIM(producto))'), strtolower(trim($request->producto)))
+        // Descontar del stock general
+        $cantidad_a_descontar = $productoData['cantidad'];
+        $stocks = Stock::where(DB::raw('LOWER(TRIM(producto))'), strtolower(trim($productoData['producto'])))
             ->orderBy('stock_id')
             ->get();
 
@@ -101,16 +109,18 @@ class EnvioController extends Controller
             ->first();
 
         if ($stockServicio) {
-            $stockServicio->stock += $request->cantidad;
+            $stockServicio->stock += $productoData['cantidad'];
             $stockServicio->save();
         } else {
             StockServicio::create([
                 'id_servicios' => $request->id_servicios,
                 'id_producto' => $producto->id_producto,
-                'stock' => $request->cantidad,
+                'stock' => $productoData['cantidad'],
             ]);
         }
-
-        return redirect()->route('envios.index')->with('success', 'Envío registrado y stock actualizado correctamente.');
     }
+
+    return redirect()->route('envios.index')->with('success', 'Todos los envíos fueron registrados y el stock actualizado correctamente.');
+}
+
 }
