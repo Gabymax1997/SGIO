@@ -32,20 +32,25 @@
             <label>Producto:</label>
             <select name="productos[0][producto]" required>
                 <option value="">Seleccionar producto</option>
-                @foreach($productos as $producto)
-                    <option value="{{ $producto->nombre }}">
-                        {{ $producto->nombre ? ucfirst($producto->nombre) : '[Sin nombre]' }} ({{ $producto->total ?? 0 }} disponibles)
+                @foreach($productosConStock as $producto)
+                    <option value="{{ $producto->nombre_producto }}">
+                        {{ $producto->nombre_producto }} 
+                        @if($producto->total > 0)
+                            ({{ $producto->total }} disponibles)
+                        @else
+                            (Sin stock)
+                        @endif
                     </option>
                 @endforeach
             </select>
 
             {{-- Detalle --}}
             <label>Detalle:</label>
-            <input type="text" name="productos[0][detalle]" required>
+            <input type="text" name="productos[0][detalle]" placeholder="Descripción del producto" required>
 
             {{-- Cantidad --}}
             <label>Cantidad:</label>
-            <input type="number" name="productos[0][cantidad]" min="1" required>
+            <input type="number" name="productos[0][cantidad]" min="1" placeholder="Ej: 10" required>
 
             <hr>
         </div>
@@ -69,18 +74,23 @@ document.getElementById('agregarProducto').addEventListener('click', function() 
         <label>Producto:</label>
         <select name="productos[${index}][producto]" required>
             <option value="">Seleccionar producto</option>
-            @foreach($productos as $producto)
-                <option value="{{ $producto->nombre }}">
-                    {{ $producto->nombre ? ucfirst($producto->nombre) : '[Sin nombre]' }} ({{ $producto->total ?? 0 }} disponibles)
+            @foreach($productosConStock as $producto)
+                <option value="{{ $producto->nombre_producto }}">
+                    {{ $producto->nombre_producto }} 
+                    @if($producto->total > 0)
+                        ({{ $producto->total }} disponibles)
+                    @else
+                        (Sin stock)
+                    @endif
                 </option>
             @endforeach
         </select>
 
         <label>Detalle:</label>
-        <input type="text" name="productos[${index}][detalle]" required>
+        <input type="text" name="productos[${index}][detalle]" placeholder="Descripción del producto" required>
 
         <label>Cantidad:</label>
-        <input type="number" name="productos[${index}][cantidad]" min="1" required>
+        <input type="number" name="productos[${index}][cantidad]" min="1" placeholder="Ej: 10" required>
 
         <button type="button" onclick="this.parentElement.remove()">Eliminar</button>
         <hr>

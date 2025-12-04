@@ -13,6 +13,31 @@ class Servicio extends Model
     protected $keyType = 'int';
     public $timestamps = false;
 
+    protected $fillable = [
+        'nombre',
+        'director',
+        'localidad',
+        'id_regiones'
+    ];
+
+    // Relación con la región
+    public function region()
+    {
+        return $this->belongsTo(Region::class, 'id_regiones', 'id_regiones');
+    }
+
+    // Relación con médicos - PARA TABLA SIN ID AUTOINCREMENTAL
+   public function medicos()
+{
+    return $this->belongsToMany(
+        Medico::class,
+        'medico_servicio',
+        'id_servicios',
+        'id_medico'
+    );
+}
+
+
     // Relación con envíos
     public function envios()
     {

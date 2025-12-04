@@ -39,12 +39,17 @@
         a:hover {
             text-decoration: underline;
         }
+        .stock-cantidad {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #2c3e50;
+        }
     </style>
 </head>
 <body>
     <h1>Stock de {{ $servicio->nombre }}</h1>
 
-    @php $stockMinimo = 10; @endphp
+    @php $stockMinimo = 100; @endphp
 
     @if ($resultado->isEmpty())
         <p>No hay stock disponible.</p>
@@ -52,13 +57,24 @@
        <ul>
         @foreach ($resultado as $item)
             <li class="{{ $item->stock_real < $stockMinimo ? 'stock-minimo' : '' }}">
-                {{ $item->nombre_producto }}: {{ $item->stock_real }}
+                {{ $item->nombre_producto }}: 
+                <span class="stock-cantidad">{{ number_format($item->stock_real, 2, ',', '.') }}</span>
                 @if($item->stock_real < $stockMinimo)
                     — ¡Stock mínimo!
                 @endif
             </li>
         @endforeach
        </ul>
+
+       <!-- Resumen de stock -->
+       <div style="margin-top: 20px; padding: 15px; background-color: #e9ecef; border-radius: 4px;">
+           <h3>Resumen del Stock</h3>
+           <p><strong>Total de productos:</strong> {{ $resultado->count() }}</p>
+           <p><strong>Productos con stock bajo:</strong> 
+               {{ $resultado->where('stock_real', '<', $stockMinimo)->count() }}
+           </p>
+           <p><strong>Stock mínimo configurado:</strong> {{ number_format($stockMinimo, 3, ',', '.') }}</p>
+       </div>
     @endif
 
     <a href="{{ route('servicios.index') }}">← Volver al listado de servicios</a>
