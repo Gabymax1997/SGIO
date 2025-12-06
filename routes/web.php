@@ -6,6 +6,8 @@ use App\Http\Controllers\EnvioController;
 use App\Http\Controllers\ServicioController;
 use App\Http\Controllers\PrestacionController;
 use App\Http\Controllers\ActuacionController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\TestExportController;
 
 Route::get('/', function () {
     return view('template');
@@ -23,20 +25,23 @@ Route::get('/envios/create', [EnvioController::class, 'create'])->name('envios.c
 Route::post('/envios', [EnvioController::class, 'store'])->name('envios.store');
 
 // servicios
-Route::get('/servicios', [ServicioController::class, 'index'])->name('servicios.index');
-Route::resource('servicios', \App\Http\Controllers\ServicioController::class);
+Route::resource('servicios', ServicioController::class);
 Route::get('/servicios/{id_servicios}/stock', [ServicioController::class, 'mostrarStock'])->name('servicios.stock');
 
 // prestaciones
 Route::resource('prestaciones', PrestacionController::class);
-Route::get('prestaciones/detalles/{region}/{servicio}/{medico}/{anio}', 
+Route::get('/prestaciones/detalles/{region}/{servicio}/{medico}/{anio}', 
     [PrestacionController::class, 'detalles'])->name('prestaciones.detalles');
 
-// actuaciones - TODAS LAS RUTAS JUNTAS Y SIN DUPLICADOS
+// actuaciones
 Route::resource('actuaciones', ActuacionController::class);
 Route::get('/actuaciones/reportes', [ActuacionController::class, 'reportes'])->name('actuaciones.reportes');
 Route::get('/actuaciones/exportar-excel', [ActuacionController::class, 'exportExcel'])->name('actuaciones.export.excel');
 
-Route::get('/prestaciones/export', [PrestacionController::class, 'export'])->name('prestaciones.export');
+// EXPORTACIONES - RUTAS CRÍTICAS
+Route::get('/prestaciones/export-excel', [ExportController::class, 'exportExcel'])->name('prestaciones.export.excel');
+Route::get('/prestaciones/export-reporte', [ExportController::class, 'exportReporteConsolidado'])->name('prestaciones.export.reporte');
+
+
 
 require __DIR__.'/auth.php';

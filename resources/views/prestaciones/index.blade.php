@@ -8,17 +8,30 @@
             </h1>
             <p class="text-muted mb-0">Registro y control de prestaciones odontológicas</p>
         </div>
-       <!-- Modifica esta sección del header -->
-<div class="d-flex gap-2">
-    <a href="{{ route('prestaciones.create') }}" class="btn btn-primary">
-        <i class="fas fa-plus me-1"></i> Nueva Prestación
-    </a>
-    <!-- AGREGAR ESTE BOTÓN -->
-    <a href="{{ route('prestaciones.export', request()->query()) }}" 
-       class="btn btn-success">
-        <i class="fas fa-file-excel me-1"></i> Exportar Excel
-    </a>
-</div>
+        <div class="d-flex gap-2">
+            <a href="{{ route('prestaciones.create') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i> Nueva Prestación
+            </a>
+            <div class="dropdown">
+                <button class="btn btn-success dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-file-excel me-1"></i> Exportar
+                </button>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item" href="{{ route('prestaciones.export.excel', request()->query()) }}">
+                            <i class="fas fa-list me-2"></i> Listado Completo (Excel)
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="{{ route('prestaciones.export.reporte', request()->query()) }}">
+                            <i class="fas fa-table me-2"></i> Reporte Consolidado
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mt-3">
         <ol class="breadcrumb" style="background-color: #f8f9fa; border-radius: 8px; padding: 12px 16px;">
@@ -34,6 +47,7 @@
             </li>
         </ol>
     </nav>
+     
 
     <!-- Filtros -->
     <div class="card border-0 shadow-sm mb-4">

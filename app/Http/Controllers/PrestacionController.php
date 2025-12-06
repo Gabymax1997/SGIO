@@ -8,9 +8,6 @@ use App\Models\Medico;
 use App\Models\Region;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Exports\PrestacionesExport;
-use Maatwebsite\Excel\Facades\Excel;
-
 
 class PrestacionController extends Controller
 {
@@ -49,30 +46,30 @@ class PrestacionController extends Controller
      * Definir categorías de códigos
      */
     private function obtenerCategorias()
-{
-    return [
-        'consultas' => [
-            'nombre' => 'Consultas',
-            'codigos' => ['1.1', '1.2', '1.4'],
-            'color' => 'success'  // Verde para consultas
-        ],
-        'operatorias' => [
-            'nombre' => 'Operatorias',
-            'codigos' => ['2.1', '2.2', '2.3', '2.4'],
-            'color' => 'primary'
-        ],
-        'tra' => [
-            'nombre' => 'TRA',
-            'codigos' => ['2.0'],
-            'color' => 'info'
-        ],
-        'exodoncias' => [
-            'nombre' => 'Exodoncias',
-            'codigos' => ['10.1'],
-            'color' => 'warning'
-        ]
-    ];
-}
+    {
+        return [
+            'consultas' => [
+                'nombre' => 'Consultas',
+                'codigos' => ['1.1', '1.2', '1.4'],
+                'color' => 'success'  // Verde para consultas
+            ],
+            'operatorias' => [
+                'nombre' => 'Operatorias',
+                'codigos' => ['2.1', '2.2', '2.3', '2.4'],
+                'color' => 'primary'
+            ],
+            'tra' => [
+                'nombre' => 'TRA',
+                'codigos' => ['2.0'],
+                'color' => 'info'
+            ],
+            'exodoncias' => [
+                'nombre' => 'Exodoncias',
+                'codigos' => ['10.1'],
+                'color' => 'warning'
+            ]
+        ];
+    }
 
     /**
      * Obtener categoría de un código
@@ -191,57 +188,57 @@ class PrestacionController extends Controller
      * Mostrar detalles de un médico específico
      */
     public function detalles($region, $servicio, $medicoId, $anio)
-{
-    $medico = Medico::findOrFail($medicoId);
-    
-    // DECODIFICAR el servicio de la URL
-    $servicioDecodificado = urldecode($servicio);
-    $servicioModel = Servicio::where('nombre', $servicioDecodificado)->first();
-    
-    // Si no encuentra el servicio, buscar sin filtro de servicio
-    if (!$servicioModel) {
-        $prestaciones = Prestacion::with(['servicio', 'medico'])
-            ->where('region', $region)
-            ->where('id_medico', $medicoId)
-            ->where('anio', $anio)
-            ->orderBy('mes')
-            ->orderBy('codigo')
-            ->get();
-    } else {
-        $prestaciones = Prestacion::with(['servicio', 'medico'])
-            ->where('region', $region)
-            ->where('servicio_id', $servicioModel->id_servicios)
-            ->where('id_medico', $medicoId)
-            ->where('anio', $anio)
-            ->orderBy('mes')
-            ->orderBy('codigo')
-            ->get();
+    {
+        $medico = Medico::findOrFail($medicoId);
+        
+        // DECODIFICAR el servicio de la URL
+        $servicioDecodificado = urldecode($servicio);
+        $servicioModel = Servicio::where('nombre', $servicioDecodificado)->first();
+        
+        // Si no encuentra el servicio, buscar sin filtro de servicio
+        if (!$servicioModel) {
+            $prestaciones = Prestacion::with(['servicio', 'medico'])
+                ->where('region', $region)
+                ->where('id_medico', $medicoId)
+                ->where('anio', $anio)
+                ->orderBy('mes')
+                ->orderBy('codigo')
+                ->get();
+        } else {
+            $prestaciones = Prestacion::with(['servicio', 'medico'])
+                ->where('region', $region)
+                ->where('servicio_id', $servicioModel->id_servicios)
+                ->where('id_medico', $medicoId)
+                ->where('anio', $anio)
+                ->orderBy('mes')
+                ->orderBy('codigo')
+                ->get();
+        }
+        
+        $categorias = $this->obtenerCategorias();
+        
+        return view('prestaciones.detalles', compact(
+            'prestaciones', 
+            'medico', 
+            'servicio', 
+            'region', 
+            'anio',
+            'categorias'
+        ));
     }
-    
-    $categorias = $this->obtenerCategorias();
-    
-    return view('prestaciones.detalles', compact(
-        'prestaciones', 
-        'medico', 
-        'servicio', 
-        'region', 
-        'anio',
-        'categorias'
-    ));
-}
 
-public function create()
-{
-    $regiones = Region::orderBy('id_regiones')->get();
-    
-    // Cargar servicios con sus médicos
-    $servicios = Servicio::with('medicos')->orderBy('nombre')->get();
-    
-    // Cargar todos los médicos
-    $medicos = Medico::orderBy('nombre')->get();
-    
-    return view('prestaciones.create', compact('regiones', 'servicios', 'medicos'));
-}
+    public function create()
+    {
+        $regiones = Region::orderBy('id_regiones')->get();
+        
+        // Cargar servicios con sus médicos
+        $servicios = Servicio::with('medicos')->orderBy('nombre')->get();
+        
+        // Cargar todos los médicos
+        $medicos = Medico::orderBy('nombre')->get();
+        
+        return view('prestaciones.create', compact('regiones', 'servicios', 'medicos'));
+    }
 
     public function store(Request $request)
     {
@@ -331,36 +328,20 @@ public function create()
         return redirect()->route('prestaciones.index')
                          ->with('success', 'Prestación eliminada exitosamente.');
     }
+    
     public function getServiciosByRegion($regionId)
-{
-    $servicios = Servicio::where('id_regiones', $regionId)
-        ->orderBy('nombre')
-        ->get();
-    
-    return response()->json($servicios);
-}
+    {
+        $servicios = Servicio::where('id_regiones', $regionId)
+            ->orderBy('nombre')
+            ->get();
+        
+        return response()->json($servicios);
+    }
 
-public function getMedicosByServicio($servicioId)
-{
-    $servicio = Servicio::with('medicos')->find($servicioId);
-    
-    return response()->json($servicio->medicos ?? []);
-}
-public function export(Request $request)
-{
-    $anio = $request->input('anio', date('Y'));
-    $region = $request->input('region');
-    $mes = $request->input('mes');
-    $servicio = $request->input('servicio');
-    
-    $filename = 'prestaciones';
-    
-    if ($anio) $filename .= '_' . $anio;
-    if ($region) $filename .= '_region_' . $region;
-    if ($mes) $filename .= '_' . strtolower($mes);
-    
-    $filename .= '_' . date('Y-m-d_H-i') . '.xlsx';
-    
-    return Excel::download(new PrestacionesExport($anio, $region, $mes, $servicio), $filename);
-}
+    public function getMedicosByServicio($servicioId)
+    {
+        $servicio = Servicio::with('medicos')->find($servicioId);
+        
+        return response()->json($servicio->medicos ?? []);
+    }
 }
