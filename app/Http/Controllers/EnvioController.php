@@ -2,44 +2,70 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Http\Request;
 use App\Models\Envio;
-use App\Models\Stock;
-use App\Models\Servicio;
+use App\Models\EnvioCabecera;
 use App\Models\Producto;
+use App\Models\Servicio;
+use App\Models\Stock;
 use App\Models\StockServicio;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class EnvioController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $envios = Envio::with('servicio')->paginate(20);
-        return view('envios.index', compact('envios'));
+        $cabeceras = EnvioCabecera::with('servicio')
+            ->when($request->filled('nro_comprobante'), function ($query) use ($request) {
+                $query->where('nro_comprobante', $request->nro_comprobante);
+            })
+            ->when($request->filled('id_servicio'), function ($query) use ($request) {
+                $query->where('id_servicio', $request->id_servicio);
+            })
+            ->when($request->filled('recibido'), function ($query) use ($request) {
+                $query->where('recibido', $request->recibido);
+            })
+            ->when($request->filled('fecha_desde'), function ($query) use ($request) {
+                $query->whereDate('fecha_envio', '>=', $request->fecha_desde);
+            })
+            ->when($request->filled('fecha_hasta'), function ($query) use ($request) {
+                $query->whereDate('fecha_envio', '<=', $request->fecha_hasta);
+            })
+            ->orderByDesc('fecha_envio')
+            ->orderByDesc('id_envio')
+            ->paginate(20);
+
+        $servicios = Servicio::orderBy('nombre')->get();
+
+        return view('envios.index', compact('cabeceras', 'servicios'));
+        //$envios = Envio::with('servicio')->paginate(20);
+
+        //return view('envios.index', compact('envios'));
     }
 
     public function toggleRecibido($id)
     {
-        $envio = Envio::findOrFail($id);
-        $envio->recibido = $envio->recibido == 1 ? 0 : 1;
-        $envio->save();
+        $cabecera = EnvioCabecera::findOrFail($id);
+        $cabecera->recibido = $cabecera->recibido ? 0 : 1;
+        $cabecera->save();
 
         return redirect()->back()->with('success', 'Estado de recibido actualizado.');
     }
 
     public function create()
     {
-        // Obtener productos desde la tabla productos
         $productos = Producto::all();
-        
-        // Obtener stock disponible para cada producto
-        $productosConStock = $productos->map(function($producto) {
-            $stockDisponible = Stock::where(DB::raw('LOWER(TRIM(producto))'), strtolower(trim($producto->nombre_producto)))
-                ->sum('cantidad');
-                
-            return (object)[
+
+        $productosConStock = $productos->map(function ($producto) {
+            $stockDisponible = Stock::where(
+                DB::raw('LOWER(TRIM(producto))'),
+                strtolower(trim($producto->nombre_producto))
+            )->sum('cantidad');
+
+            return (object) [
                 'nombre_producto' => $producto->nombre_producto,
-                'total' => $stockDisponible
+                'total' => $stockDisponible,
             ];
         });
 
@@ -50,67 +76,105 @@ class EnvioController extends Controller
 
     public function store(Request $request)
     {
-        // Validar campos del formulario
         $request->validate([
             'id_servicios' => 'required|integer|exists:servicios,id_servicios',
             'productos' => 'required|array|min:1',
             'productos.*.producto' => 'required|string',
-            'productos.*.detalle' => 'required|string',
+            'productos.*.detalle' => 'nullable|string',
             'productos.*.cantidad' => 'required|integer|min:1',
+            'nro_comprobante' => 'required|integer|min:1|max:2147483647',
+            'fecha_pedido' => 'required|date',
+            'observaciones' => 'nullable|string|max:255',
         ]);
 
+        // Validar todo el envío antes de generar la cabecera.
         foreach ($request->productos as $productoData) {
-            // Buscar el producto por nombre_producto
             $producto = Producto::where('nombre_producto', $productoData['producto'])->first();
 
             if (!$producto) {
                 return back()->withErrors([
-                    'producto' => "El producto '{$productoData['producto']}' no existe en la tabla productos."
+                    'producto' => "El producto '{$productoData['producto']}' no existe en la tabla productos.",
                 ]);
             }
 
-            // Verificar stock disponible
-            $total_stock = Stock::where(DB::raw('LOWER(TRIM(producto))'), strtolower(trim($productoData['producto'])))
-                ->sum('cantidad');
+            $totalStock = Stock::where(
+                DB::raw('LOWER(TRIM(producto))'),
+                strtolower(trim($productoData['producto']))
+            )->sum('cantidad');
 
-            if ($total_stock < $productoData['cantidad']) {
+            if ($totalStock < $productoData['cantidad']) {
                 return back()->withErrors([
-                    'cantidad' => "No hay suficiente stock disponible de '{$productoData['producto']}'. Stock actual: {$total_stock}"
+                    'cantidad' => "No hay suficiente stock disponible de '{$productoData['producto']}'. Stock actual: {$totalStock}",
+                ]);
+            }
+        }
+
+        $cabecera = EnvioCabecera::create([
+            'nro_comprobante' => $request->nro_comprobante,
+            'fecha_envio' => now()->toDateString(),
+            'id_servicio' => $request->id_servicios,
+            'recibido' => 0,
+            'observaciones' => $request->observaciones ?? '',
+        ]);
+
+        foreach ($request->productos as $productoData) {
+            $producto = Producto::where(
+                'nombre_producto',
+                $productoData['producto']
+            )->first();
+
+            if (!$producto) {
+                return back()->withErrors([
+                    'producto' => "El producto '{$productoData['producto']}' no existe en la tabla productos.",
                 ]);
             }
 
-            // Crear el registro de envío
+            $totalStock = Stock::where(
+                DB::raw('LOWER(TRIM(producto))'),
+                strtolower(trim($productoData['producto']))
+            )->sum('cantidad');
+
+            if ($totalStock < $productoData['cantidad']) {
+                return back()->withErrors([
+                    'cantidad' => "No hay suficiente stock disponible de '{$productoData['producto']}'. Stock actual: {$totalStock}",
+                ]);
+            }
+
             $envio = new Envio();
             $envio->producto = $productoData['producto'];
             $envio->id_producto = $producto->id_producto;
             $envio->detalle = $productoData['detalle'];
             $envio->cantidad = $productoData['cantidad'];
             $envio->id_servicios = $request->id_servicios;
+            $envio->envio_id = $cabecera->id_envio;
             $envio->recibido = 0;
             $envio->fecha_envio = now();
+            $envio->fecha_pedido = $request->fecha_pedido;
             $envio->save();
 
-            // Descontar del stock general
-            $cantidad_a_descontar = $productoData['cantidad'];
-            $stocks = Stock::where(DB::raw('LOWER(TRIM(producto))'), strtolower(trim($productoData['producto'])))
-                ->orderBy('stock_id')
-                ->get();
+            $cantidadADescontar = $productoData['cantidad'];
+
+            $stocks = Stock::where(
+                DB::raw('LOWER(TRIM(producto))'),
+                strtolower(trim($productoData['producto']))
+            )->orderBy('stock_id')->get();
 
             foreach ($stocks as $stock) {
-                if ($cantidad_a_descontar <= 0) break;
-
-                if ($stock->cantidad > $cantidad_a_descontar) {
-                    $stock->cantidad -= $cantidad_a_descontar;
-                    $stock->save();
-                    $cantidad_a_descontar = 0;
-                } else {
-                    $cantidad_a_descontar -= $stock->cantidad;
-                    $stock->cantidad = 0;
-                    $stock->save();
+                if ($cantidadADescontar <= 0) {
+                    break;
                 }
+
+                if ($stock->cantidad > $cantidadADescontar) {
+                    $stock->cantidad -= $cantidadADescontar;
+                    $cantidadADescontar = 0;
+                } else {
+                    $cantidadADescontar -= $stock->cantidad;
+                    $stock->cantidad = 0;
+                }
+
+                $stock->save();
             }
 
-            // Actualizar o insertar en stock_servicio
             $stockServicio = StockServicio::where('id_servicios', $request->id_servicios)
                 ->where('id_producto', $producto->id_producto)
                 ->first();
@@ -127,6 +191,38 @@ class EnvioController extends Controller
             }
         }
 
-        return redirect()->route('envios.index')->with('success', 'Todos los envíos fueron registrados y el stock actualizado correctamente.');
+        return redirect()
+            ->route('envios.index')
+            ->with('success', 'Todos los envíos fueron registrados y el stock actualizado correctamente.');
+    }
+
+    public function detalle(EnvioCabecera $cabecera)
+    {
+        $envios = Envio::where('envio_id', $cabecera->id_envio)
+            ->orderBy('id')
+            ->get();
+
+        $fechaEnvio = $envios->first()?->fecha_envio;
+        $fechaPedido = $envios->first()?->fecha_pedido;
+
+        return view('envios.detalle', compact('cabecera', 'envios', 'fechaEnvio', 'fechaPedido'));
+    }
+
+    public function detallePdf(EnvioCabecera $cabecera)
+    {
+        $envios = Envio::where('envio_id', $cabecera->id_envio)
+            ->orderBy('id')
+            ->get();
+
+        $fechaPedido = $envios->first()?->fecha_pedido;
+        $servicio = $cabecera->servicio;
+        $usuario = auth()->user()->name ?? 'Por sistema';
+
+        $pdf = Pdf::loadView('envios.pdf_detalle', compact('cabecera', 'envios', 'fechaPedido', 'servicio', 'usuario'));
+
+        $fileName = 'remito_envio_' . ($cabecera->nro_comprobante ?? $cabecera->id_envio) . '.pdf';
+
+        return $pdf->download($fileName);
     }
 }
+

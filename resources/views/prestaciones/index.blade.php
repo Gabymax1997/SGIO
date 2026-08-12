@@ -1,6 +1,6 @@
-<div class="container-fluid px-4">
+<div class="container-fluid px-3 px-xl-4 prestaciones-page">
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mt-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
         <div>
             <h1 class="h2 mb-0" style="color: #2c3e50; font-weight: 700;">
                 <i class="fas fa-teeth me-2" style="color: #dc3545;"></i>
@@ -47,13 +47,40 @@
             </li>
         </ol>
     </nav>
-     
+
+    <!-- Resumen del período -->
+    <div class="row g-3 mb-4 prestaciones-stats">
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="stat-icon bg-primary-subtle text-primary"><i class="fas fa-list-ol"></i></div>
+                    <div><div class="text-muted small">Prestaciones registradas</div><div class="h4 mb-0 fw-bold">{{ number_format($totalCantidad ?? 0) }}</div></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="stat-icon bg-success-subtle text-success"><i class="fas fa-hospital"></i></div>
+                    <div><div class="text-muted small">Servicios con actividad</div><div class="h4 mb-0 fw-bold">{{ number_format($totalServicios ?? 0) }}</div></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3 py-3">
+                    <div class="stat-icon bg-info-subtle text-info"><i class="fas fa-chart-line"></i></div>
+                    <div><div class="text-muted small">Promedio mensual</div><div class="h4 mb-0 fw-bold">{{ number_format($promedioMensual ?? 0, 1) }}</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Filtros -->
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
             <form action="{{ route('prestaciones.index') }}" method="GET" class="row g-3 align-items-end">
-                <div class="col-md-2">
+                <div class="col-12 col-sm-6 col-lg-2">
                     <label class="form-label small text-muted">Región</label>
                     <select name="region" class="form-select">
                         <option value="">Todas las regiones</option>
@@ -64,7 +91,7 @@
                         @endfor
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-12 col-sm-6 col-lg-4">
                     <label class="form-label small text-muted">Hospital/Servicio</label>
                     <select name="servicio" class="form-select">
                         <option value="">Todos los servicios</option>
@@ -75,7 +102,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-12 col-sm-6 col-lg-2">
                     <label class="form-label small text-muted">Mes</label>
                     <select name="mes" class="form-select">
                         <option value="">Todos los meses</option>
@@ -86,7 +113,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-12 col-sm-6 col-lg-2">
                     <label class="form-label small text-muted">Año</label>
                     <select name="anio" class="form-select">
                         @for($i = 2023; $i <= 2025; $i++)
@@ -96,7 +123,7 @@
                         @endfor
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-12 col-lg-2">
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary flex-fill">
                             <i class="fas fa-filter me-1"></i> Filtrar
@@ -112,7 +139,7 @@
     <!-- Tabla Tipo Excel con Categorías -->
     <div class="card border-0 shadow-lg">
         <div class="card-header bg-white py-3 border-bottom">
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h5 class="mb-0" style="color: #2c3e50;">
                     <i class="fas fa-table me-2" style="color: #dc3545;"></i>
                     Reporte de Prestaciones - Año {{ $anioFiltro ?? date('Y') }}
@@ -327,6 +354,35 @@
 </div>
 
 <style>
+    .prestaciones-page {
+        width: 100%;
+        max-width: none;
+    }
+
+    .prestaciones-stats .card {
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .prestaciones-stats .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12) !important;
+    }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: 1.2rem;
+    }
+
+    .table-responsive {
+        max-height: calc(100vh - 310px);
+        min-height: 420px;
+    }
+
     .table th {
         font-weight: 600;
         font-size: 0.7rem;
@@ -339,6 +395,10 @@
         vertical-align: middle;
         padding: 8px 4px;
         font-size: 0.8rem;
+    }
+
+    .table {
+        min-width: 2100px;
     }
     
     .badge {

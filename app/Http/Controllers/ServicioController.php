@@ -4,11 +4,72 @@ namespace App\Http\Controllers;
 
 use App\Models\Servicio;
 use App\Models\Region;
+use App\Models\Medico;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ServicioController extends Controller
 {
+    public function create()
+    {
+        $regiones = Region::orderBy('numero')->get();
+        $servicios = Servicio::orderBy('nombre')->get();
+
+        return view('servicios.create', compact('regiones', 'servicios'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'modo' => ['required', 'in:existente,nuevo'],
+            'id_regiones' => ['required', 'integer', 'exists:regiones,id_regiones'],
+            'servicio_existente_id' => ['nullable', 'required_if:modo,existente', 'integer', 'exists:servicios,id_servicios'],
+            'nombre_servicio' => ['nullable', 'required_if:modo,nuevo', 'string', 'max:255'],
+            'director' => ['nullable', 'string', 'max:255'],
+            'localidad' => ['nullable', 'string', 'max:255'],
+            'medicos' => ['required', 'array', 'min:1'],
+            'medicos.*.nombre' => ['required', 'string', 'max:255'],
+            'medicos.*.apellido' => ['required', 'string', 'max:255'],
+            'medicos.*.dni' => ['nullable', 'string', 'max:30'],
+            'medicos.*.situacion_revista' => ['nullable', 'string', 'max:255'],
+            'medicos.*.observaciones' => ['nullable', 'string'],
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            if ($validated['modo'] === 'nuevo') {
+                $servicio = Servicio::create([
+                    'nombre' => $validated['nombre_servicio'],
+                    'director' => $validated['director'] ?? null,
+                    'localidad' => $validated['localidad'] ?? null,
+                    'id_regiones' => $validated['id_regiones'],
+                ]);
+            } else {
+                $servicio = Servicio::findOrFail($validated['servicio_existente_id']);
+
+                if ((int) $servicio->id_regiones !== (int) $validated['id_regiones']) {
+                    abort(422, 'El servicio seleccionado no pertenece a la región indicada.');
+                }
+            }
+
+            foreach ($validated['medicos'] as $datosMedico) {
+                $medico = Medico::create([
+                    'nombre' => $datosMedico['nombre'],
+                    'apellido' => $datosMedico['apellido'],
+                    'dni' => $datosMedico['dni'] ?? null,
+                    'id_regiones' => $validated['id_regiones'],
+                    'situacion_revista' => $datosMedico['situacion_revista'] ?? null,
+                    'estado' => true,
+                    'observaciones' => $datosMedico['observaciones'] ?? null,
+                ]);
+
+                $servicio->medicos()->attach($medico->id_medico);
+            }
+        });
+
+        return redirect()->route('servicios.index')
+            ->with('success', 'Servicio y médicos registrados correctamente.');
+    }
+
     public function index()
     {
         // Cargar regiones con servicios y sus médicos

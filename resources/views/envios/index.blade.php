@@ -2,114 +2,110 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Listado de Envíos</title>
+    <title>Listado de envíos</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
-
-        a {
-            display: inline-block;
-            margin: 10px 0;
-            text-decoration: none;
-            color: #007BFF;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 90%;
-            margin: 0 auto;
-        }
-
-        th, td {
-            border: 1px solid #444;
-            padding: 10px 14px;
-            text-align: center;
-        }
-
-        th {
-            background-color: #f5f5f5;
-        }
-
-        .success {
-            background-color: #d4edda;
-            color: #155724;
-            padding: 10px;
-            margin: 10px auto;
-            width: 80%;
-            text-align: center;
-            border-radius: 5px;
-        }
-
-        .button-recibido {
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 1.1em;
-        }
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        a { color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        table { border-collapse: collapse; width: 90%; margin: 20px auto; }
+        th, td { border: 1px solid #444; padding: 10px 14px; text-align: center; }
+        th { background-color: #f5f5f5; }
+        .success { background: #d4edda; color: #155724; padding: 10px; margin: 10px auto; width: 80%; text-align: center; border-radius: 5px; }
+        .pagination-container { margin: 30px 0; text-align: center; }
+        .filters { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: end; margin: 20px auto; }
+        .filters label { display: flex; flex-direction: column; gap: 4px; text-align: left; }
     </style>
 </head>
 <body>
-
     @if (session('success'))
-        <div class="success">
-            {{ session('success') }}
-        </div>
+        <div class="success">{{ session('success') }}</div>
     @endif
 
     <div style="text-align:center;">
-        <a href="{{ url('/') }}">🏠 Volver a Inicio</a>
+        <a href="{{ url('/') }}">Volver a Inicio</a>
         |
-        <a href="{{ route('envios.create') }}">📦 Agregar nuevo envío</a>
+        <a href="{{ route('envios.create') }}">Agregar nuevo envío</a>
     </div>
 
-    <h1 style="text-align:center;">Listado de Envíos</h1>
+    <h1 style="text-align:center;">Listado de envíos</h1>
+
+    <form method="GET" action="{{ route('envios.index') }}" class="filters">
+        <label>
+            N.º de oren de entrega
+            <input type="number" name="nro_comprobante" value="{{ request('nro_comprobante') }}" min="1">
+        </label>
+        <label>
+            Centro de Salud
+            <select name="id_servicio">
+                <option value="">Todos</option>
+                @foreach($servicios as $servicio)
+                    <option value="{{ $servicio->id_servicios }}" @selected(request('id_servicio') == $servicio->id_servicios)>
+                        {{ $servicio->nombre }}
+                    </option>
+                @endforeach
+            </select>
+        </label>
+        <label>
+            Recibido
+            <select name="recibido">
+                <option value="">Todos</option>
+                <option value="1" @selected(request('recibido') === '1')>Sí</option>
+                <option value="0" @selected(request('recibido') === '0')>No</option>
+            </select>
+        </label>
+        <label>
+            Desde
+            <input type="date" name="fecha_desde" value="{{ request('fecha_desde') }}">
+        </label>
+        <label>
+            Hasta
+            <input type="date" name="fecha_hasta" value="{{ request('fecha_hasta') }}">
+        </label>
+        <button type="submit">Filtrar</button>
+        <a href="{{ route('envios.index') }}">Limpiar</a>
+    </form>
 
     <table>
         <thead>
             <tr>
-                <th>Producto</th>
-                <th>Detalle</th>
-                <th>Cantidad</th>
+                
+                <th>N.º de orden de entrega</th>
                 <th>Fecha</th>
                 <th>Centro de Salud</th>
+                <th>Observaciones</th>
                 <th>Recibido</th>
+                <th>Insumos</th>
             </tr>
         </thead>
         <tbody>
-            @forelse($envios as $envio)
+            @forelse($cabeceras as $cabecera)
                 <tr>
-                    <td>{{ ucfirst($envio->producto) }}</td>
-                    <td>{{ $envio->detalle }}</td>
-                    <td>{{ $envio->cantidad }}</td>
-                    <td>{{ \Carbon\Carbon::parse($envio->fecha_envio)->format('d/m/Y H:i') }}</td>
-                    <td>{{ $envio->servicio->nombre ?? 'N/A' }}</td>
+                    
+                    <td>{{ $cabecera->nro_comprobante }}</td>
+                    <td>{{ \Carbon\Carbon::parse($cabecera->fecha_envio)->format('d/m/Y') }}</td>
+                    <td>{{ $cabecera->servicio->nombre ?? 'N/A' }}</td>
+                    <td>{{ $cabecera->observaciones }}</td>
                     <td>
-                        <form method="POST" action="{{ route('envios.toggleRecibido', $envio->id) }}">
+                        <form method="POST" action="{{ route('envios.toggleRecibido', $cabecera->id_envio) }}">
                             @csrf
                             @method('PATCH')
-                            <button type="submit" class="button-recibido" title="Cambiar estado">
-                                {{ $envio->recibido === 1 ? '✅ Sí' : '❌ No' }}
+                            <button type="submit" title="Cambiar estado de recibido">
+                                {{ $cabecera->recibido ? 'Sí' : 'No' }}
                             </button>
                         </form>
                     </td>
+                    <td><a href="{{ route('envios.detalle', $cabecera) }}">Ver insumos</a></td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" style="text-align:center;">No hay envíos registrados.</td>
+                    <td colspan="7">No hay envíos registrados.</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
-    <div style="text-align:center; margin-top: 20px;">
-        {!! $envios->links() !!}
+    <div class="pagination-container">
+        {{ $cabeceras->appends(request()->query())->onEachSide(1)->links() }}
     </div>
-
 </body>
 </html>

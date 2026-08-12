@@ -26,7 +26,7 @@
         th, td {
             border: 1px solid #dee2e6;
             padding: 12px;
-            text-align: left;
+            text-align: center;
         }
 
         th {
@@ -126,72 +126,131 @@
         }
     </style>
 </head>
+<a href="{{ url('/') }}" class="btn-volver">
+        🏠 Volver al Inicio
+    </a>
 <body>
+    {{-- Filtro por especialidad --}}
 
-    <h1>Gestión de Stocks</h1>
+<h2>Filtrar Stock</h2>
 
-    {{-- Mensaje de éxito --}}
-    @if(session('success'))
-        <p class="success">{{ session('success') }}</p>
-    @endif
+<form action="{{ route('stocks.index') }}" method="GET">
 
-    {{-- Formulario para agregar nuevo producto --}}
-    <h2>Agregar nuevo producto al stock</h2>
-    <form action="{{ route('stocks.store') }}" method="POST">
-        @csrf
-        <div class="form-group">
-            <label for="producto">Producto:</label>
-            <select name="producto" id="producto" required style="width: 200px;">
-                <option value="">Seleccionar producto...</option>
-                @foreach($productos as $producto)
-                    <option value="{{ $producto->nombre_producto }}">{{ $producto->nombre_producto }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="detalle">Detalle:</label>
-            <input type="text" name="detalle" id="detalle" placeholder="Descripción adicional (opcional)" style="width: 200px;">
-        </div>
-        <div class="form-group">
-            <label for="cantidad">Cantidad:</label>
-            <input type="number" name="cantidad" id="cantidad" required min="1" placeholder="Ej: 10" style="width: 200px;">
-        </div>
-        <div class="form-group">
-            <label for="fecha_vencimiento">Fecha de Vencimiento:</label>
-            <input type="date" name="fecha_vencimiento" id="fecha_vencimiento" required style="width: 200px;">
-        </div>
-        <button type="submit">Guardar Producto</button>
-    </form>
+    <div class="form-group">
+        <label>Especialidad:</label>
 
-    {{-- Botón de volver --}}
-    <div style="text-align:center; margin: 20px;">
-        <a href="{{ url('/') }}" class="btn-volver">
-            Volver a Inicio
-        </a>
+        <select name="especialidad">
+
+            <option value="">Todas</option>
+
+            <option value="Cirugía" {{ request('especialidad') == 'Cirugía' ? 'selected' : '' }}>
+                Cirugía
+            </option>
+
+            <option value="Ortodoncia" {{ request('especialidad') == 'Ortodoncia' ? 'selected' : '' }}>
+                Ortodoncia
+            </option>
+
+            <option value="Prótesis" {{ request('especialidad') == 'Prótesis' ? 'selected' : '' }}>
+                Prótesis
+            </option>
+
+            <option value="Periodoncia" {{ request('especialidad') == 'Periodoncia' ? 'selected' : '' }}>
+                Periodoncia
+            </option>
+
+        </select>
     </div>
 
+    <div class="form-group">
+        <label>Producto:</label>
+
+        <input type="text"
+               name="producto"
+               value="{{ request('producto') }}"
+               placeholder="Nombre del producto">
+    </div>
+
+    <div class="form-group">
+        <label>Proveedor:</label>
+
+        <input type="text"
+               name="nombre"
+               value="{{ request('nombre') }}"
+               placeholder="Proveedor">
+    </div>
+
+    <div class="form-group">
+        <label>CUIT:</label>
+
+        <input type="text"
+               name="cuit"
+               value="{{ request('cuit') }}"
+               placeholder="CUIT">
+    </div>
+
+    <div class="form-group">
+        <label>Fecha de ingreso:</label>
+
+        <input type="date"
+               name="fecha"
+               value="{{ request('fecha') }}">
+    </div>
+
+    <div class="form-group">
+        <label>Fecha de vencimiento:</label>
+
+        <input type="date"
+               name="fecha_vencimiento"
+               value="{{ request('fecha_vencimiento') }}">
+    </div>
+
+    <button type="submit">
+        Filtrar
+    </button>
+
+    <a href="{{ route('stocks.index') }}" class="btn-volver">
+        Limpiar
+    </a>
+
+</form>
+    
+<a href="{{ route('stocks.create') }}"class="btn-volver">
+    Agregar nuevo producto
+</a>
+</form>
     {{-- Tabla de stocks --}}
     <h2>Listado de Stocks</h2>
     <table>
         <thead>
-            <tr>
-                <th>Producto</th>
-                <th>Detalle</th>
-                <th>Cantidad</th>
-                <th>Fecha de Vencimiento</th>
-                <th>Acciones</th>
-            </tr>
+                <tr>
+                    <th>Producto</th>
+                    <th>Especialidad</th>
+                    <th>Detalle</th>
+                    <th>Cantidad</th>
+                    <th>Fecha de Vencimiento</th>
+                    <th>Proveedor</th>
+                    <th>CUIT</th>
+                    <th>Fecha</th>
+                    <th>Observaciones</th>
+                    <th>Acciones</th>
+                </tr>
         </thead>
         <tbody>
             @forelse($stocks as $stock)
                 <tr>
                     <td><strong>{{ $stock->producto }}</strong></td>
+                    <td>{{ $stock->especialidad ?? 'Sin especialidad' }}</td>
                     <td>{{ $stock->detalle ?? 'Sin detalle' }}</td>
-                    <td style="text-align: center;">
+                    <td>
                         <span style="font-weight: bold; color: #28a745;">{{ $stock->cantidad }}</span>
                     </td>
                     <td>{{ \Carbon\Carbon::parse($stock->fecha_vencimiento)->format('d/m/Y') }}</td>
-                    <td style="text-align: center;">
+                    <td>{{ $stock->nombre ?? 'Sin nombre' }}</td>
+                    <td>{{ $stock->cuit ?? '-' }}</td>
+                    <td>{{ isset($stock->fecha) ? \Carbon\Carbon::parse($stock->fecha)->format('d/m/Y') : '-' }}</td>
+                    <td>{{ $stock->observaciones ?? 'Sin observaciones' }}</td>
+                    <td>
                         <form action="{{ route('stocks.destroy', $stock->stock_id) }}" method="POST" onsubmit="return confirm('¿Estás seguro de eliminar este producto del stock?');" style="display: inline;">
                             @csrf
                             @method('DELETE')
@@ -201,7 +260,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" style="text-align:center;">No hay productos en el stock</td>
+                    <td colspan="9" style="text-align:center;">No hay productos en el stock</td>
                 </tr>
             @endforelse
         </tbody>

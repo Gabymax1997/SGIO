@@ -1,20 +1,25 @@
 <?php
+// ARCHIVO: public/index.php
+// Este es el PRIMER archivo que ejecuta el servidor
 
-use Illuminate\Foundation\Application;
-use Illuminate\Http\Request;
-
+// 1. Marca el inicio
 define('LARAVEL_START', microtime(true));
 
-// Determine if the application is in maintenance mode...
-if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
-    require $maintenance;
-}
-
-// Register the Composer autoloader...
+// 2. Carga las herramientas de Laravel
 require __DIR__.'/../vendor/autoload.php';
 
-// Bootstrap Laravel and handle the request...
-/** @var Application $app */
+// 3. Prepara la aplicación
 $app = require_once __DIR__.'/../bootstrap/app.php';
 
-$app->handleRequest(Request::capture());
+// 4. Maneja la solicitud del visitante
+$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+
+$response = $kernel->handle(
+    $request = Illuminate\Http\Request::capture()
+);
+
+// 5. Envía la respuesta al navegador
+$response->send();
+
+// 6. Finaliza
+$kernel->terminate($request, $response);

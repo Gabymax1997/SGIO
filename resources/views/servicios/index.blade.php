@@ -300,7 +300,14 @@
         <h1>📋 Servicios Odontológicos</h1>
         <p>Listado completo de servicios con sus médicos asignados</p>
         <a href="{{ url('/') }}" class="btn-home">🏠 Volver al Inicio</a>
+        <a href="{{ route('servicios.create') }}" class="btn-home" style="background-color: #2ecc71; margin-left: 8px;">+ Registrar servicio o médicos</a>
     </div>
+
+    @if(session('success'))
+        <div style="max-width: 900px; margin: 0 auto 20px; padding: 12px 16px; color: #155724; background: #d4edda; border-radius: 6px;">
+            {{ session('success') }}
+        </div>
+    @endif
 
     @if(empty($serviciosPorRegion))
         <div class="no-services">
@@ -356,7 +363,7 @@
                                         <ul class="medico-list">
                                             @foreach($medicos->take(2) as $medico)
                                                 <li class="medico-item">
-                                                    Dr. {{ $medico->nombre }} {{ $medico->apellido }}
+                                                    <a href="{{ route('medicos.show', $medico->id_medico) }}">Dr. {{ $medico->nombre }} {{ $medico->apellido }}</a>
                                                 </li>
                                             @endforeach
                                             @if($cantidadMedicos > 2)
@@ -371,7 +378,7 @@
                                             <h5>👨‍⚕️ Todos los médicos asignados:</h5>
                                             @foreach($medicos as $medico)
                                                 <div class="medico-detalle-item">
-                                                    <strong>Dr. {{ $medico->nombre }} {{ $medico->apellido }}</strong>
+                                                    <a href="{{ route('medicos.show', $medico->id_medico) }}"><strong>Dr. {{ $medico->nombre }} {{ $medico->apellido }}</strong></a>
                                                     @if($medico->dni)
                                                         <span style="color: #7f8c8d;"> - DNI: {{ $medico->dni }}</span>
                                                     @endif

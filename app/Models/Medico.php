@@ -14,7 +14,10 @@ class Medico extends Model
         'nombre',
         'apellido',
         'dni',
-        'id_regiones'
+        'id_regiones',
+        'situacion_revista',
+        'estado',
+        'observaciones',
     ];
     
     // Relación con servicios

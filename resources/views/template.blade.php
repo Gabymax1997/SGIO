@@ -93,7 +93,10 @@
 
     <div class="top-menu">
         @auth
-            Bienvenido, {{ Auth::user()->name }} |
+            Bienvenido, {{ Auth::user()->name }} ({{ Auth::user()->isAdmin() ? 'Administrador' : 'Usuario común' }}) |
+            @if (Auth::user()->isAdmin())
+                <a href="{{ route('admin.users.index') }}">Administrar usuarios</a> |
+            @endif
             <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                 @csrf
                 <button type="submit">Cerrar sesión</button>
@@ -163,10 +166,7 @@
         </main>
     </div>
 
-    <div id="logo-footer">
-        <img src="{{ asset('images/Logo.jpg') }}" alt="Logo">
-    </div>
-
+    
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
     <script src="js/scripts.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>

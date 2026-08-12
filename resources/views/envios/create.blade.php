@@ -23,6 +23,13 @@
         @endforeach
     </select>
 
+    <label for="nro_comprobante">N.º de comprobante:</label>
+    <input type="number" name="nro_comprobante" id="nro_comprobante" value="{{ old('nro_comprobante') }}" min="1" max="2147483647" required>
+    <label for="fecha_pedido">Fecha de Pedido:</label>
+    <input type="date" name="fecha_pedido" id="fecha_pedido" value="{{ old('fecha_pedido') }}" required>
+    <label for="observaciones">Observaciones:</label>
+    <input type="text" name="observaciones" id="observaciones" value="{{ old('observaciones') }}" maxlength="255">
+
     <hr>
 
     {{-- Contenedor de productos --}}
@@ -46,7 +53,7 @@
 
             {{-- Detalle --}}
             <label>Detalle:</label>
-            <input type="text" name="productos[0][detalle]" placeholder="Descripción del producto" required>
+            <input type="text" name="productos[0][detalle]" placeholder="Descripción del producto" >
 
             {{-- Cantidad --}}
             <label>Cantidad:</label>
