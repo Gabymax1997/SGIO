@@ -31,8 +31,8 @@
 
     <form method="GET" action="{{ route('envios.index') }}" class="filters">
         <label>
-            N.º de oren de entrega
-            <input type="number" name="nro_comprobante" value="{{ request('nro_comprobante') }}" min="1">
+            N.º de comprobante
+            <input type="text" name="nro_comprobante" value="{{ request('nro_comprobante') }}" inputmode="numeric" pattern="[0-9]*" maxlength="50">
         </label>
         <label>
             Centro de Salud

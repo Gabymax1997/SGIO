@@ -1,0 +1,1 @@
+{"version":"pest_3.8.2","defects":{"P\\Tests\\Feature\\EnvioComprobanteTest::__pest_evaluable_nro_comprobante_acepta_ceros_a_la_izquierda":8,"P\\Tests\\Feature\\ExportRoutesTest::__pest_evaluable_it_permite_exportar_el_reporte_consolidado":8,"P\\Tests\\Feature\\ExportRoutesTest::__pest_evaluable_it_permite_exportar_el_listado_completo_en_excel":8},"times":[]}

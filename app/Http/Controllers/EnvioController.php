@@ -14,6 +14,17 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class EnvioController extends Controller
 {
+    public static function comprobanteRules(): array
+    {
+        return [
+            'required',
+            'string',
+            'max:50',
+            'regex:/^[0-9]+$/',
+            'min:1',
+        ];
+    }
+
     public function index(Request $request)
     {
         $cabeceras = EnvioCabecera::with('servicio')
@@ -82,7 +93,7 @@ class EnvioController extends Controller
             'productos.*.producto' => 'required|string',
             'productos.*.detalle' => 'nullable|string',
             'productos.*.cantidad' => 'required|integer|min:1',
-            'nro_comprobante' => 'required|integer|min:1|max:2147483647',
+            'nro_comprobante' => self::comprobanteRules(),
             'fecha_pedido' => 'required|date',
             'observaciones' => 'nullable|string|max:255',
         ]);

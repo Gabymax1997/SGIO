@@ -12,6 +12,10 @@ class EnvioCabecera extends Model
 
     public $timestamps = false;
 
+    protected $casts = [
+        'nro_comprobante' => 'string',
+    ];
+
     protected $fillable = [
         'nro_comprobante',
         'fecha_envio',

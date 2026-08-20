@@ -162,6 +162,35 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="fas fa-chart-bar me-1"></i>
+                                Envíos vs prestaciones por insumo
+                            </div>
+                            <div class="card-body pb-0">
+                                <form method="GET" action="{{ route('dashboard') }}" class="row align-items-end g-3">
+                                    <div class="col-md-6 col-lg-4">
+                                        <label for="producto_id" class="form-label">Insumo a comparar</label>
+                                        <select id="producto_id" name="producto_id" class="form-select" onchange="this.form.submit()">
+                                            <option value="">Todos los insumos</option>
+                                            @foreach($productos as $producto)
+                                                <option value="{{ $producto->id_producto }}" @selected($productoId === $producto->id_producto)>
+                                                    {{ $producto->nombre_producto }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="card-body" style="height: 420px;">
+                                <canvas id="serviciosChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
@@ -174,5 +203,64 @@
     <script src="assets/demo/chart-bar-demo.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
     <script src="js/datatables-simple-demo.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const canvas = document.getElementById('serviciosChart');
+            if (!canvas) return;
+
+            const labels = @json($comparacionPorServicio->pluck('servicio'));
+            const enviado = @json($comparacionPorServicio->pluck('total_enviado')->map(fn ($total) => (int) $total));
+            const consumido = @json($comparacionPorServicio->pluck('total_consumido')->map(fn ($total) => (int) $total));
+
+            if (!labels.length) {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.font = '16px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#6c757d';
+                ctx.fillText('No hay datos de envíos ni prestaciones para mostrar', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Enviado',
+                            data: enviado,
+                            backgroundColor: '#0d6efd',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Consumido',
+                            data: consumido,
+                            backgroundColor: '#198754',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
 </body>
 </html>

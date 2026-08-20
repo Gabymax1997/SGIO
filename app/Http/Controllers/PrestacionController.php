@@ -45,7 +45,7 @@ class PrestacionController extends Controller
     /**
      * Definir categorías de códigos
      */
-    private function obtenerCategorias()
+    public function obtenerCategorias()
     {
         return [
             'consultas' => [
@@ -90,7 +90,7 @@ class PrestacionController extends Controller
     /**
      * Obtener datos agrupados para la vista tipo Excel
      */
-    private function obtenerDatosAgrupados($anio, $request)
+    public function obtenerDatosAgrupados($anio, $request)
     {
         $query = Prestacion::with(['servicio', 'medico'])
             ->where('anio', $anio);
@@ -249,7 +249,7 @@ class PrestacionController extends Controller
             'id_medico' => 'required|exists:medicos,id_medico',
             'prestaciones' => 'required|array|min:1',
             'prestaciones.*.mes' => 'required|string|in:Enero,Febrero,Marzo,Abril,Mayo,Junio,Julio,Agosto,Septiembre,Octubre,Noviembre,Diciembre',
-            'prestaciones.*.anio' => 'required|integer|between:2023,2025',
+            'prestaciones.*.anio' => 'required|integer|between:2023,2035',
             'prestaciones.*.codigo' => 'required|numeric',
             'prestaciones.*.cantidad' => 'required|integer|min:1'
         ]);

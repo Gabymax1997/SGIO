@@ -38,6 +38,12 @@ class Servicio extends Model
 }
 
 
+    // Relación con prestaciones
+    public function prestaciones()
+    {
+        return $this->hasMany(Prestacion::class, 'servicio_id', 'id_servicios');
+    }
+
     // Relación con envíos
     public function envios()
     {

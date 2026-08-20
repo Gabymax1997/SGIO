@@ -24,7 +24,7 @@
     </select>
 
     <label for="nro_comprobante">N.º de comprobante:</label>
-    <input type="number" name="nro_comprobante" id="nro_comprobante" value="{{ old('nro_comprobante') }}" min="1" max="2147483647" required>
+    <input type="text" name="nro_comprobante" id="nro_comprobante" value="{{ old('nro_comprobante') }}" inputmode="numeric" pattern="[0-9]*" maxlength="50" required>
     <label for="fecha_pedido">Fecha de Pedido:</label>
     <input type="date" name="fecha_pedido" id="fecha_pedido" value="{{ old('fecha_pedido') }}" required>
     <label for="observaciones">Observaciones:</label>

@@ -190,7 +190,7 @@
                                         </label>
                                         <select class="form-select @error('prestaciones.0.anio') is-invalid @enderror" name="prestaciones[0][anio]" required>
                                             <option value="">Seleccionar año...</option>
-                                            @for($i = 2023; $i <= 2025; $i++)
+                                            @for($i = 2023; $i <= 2035; $i++)
                                                 <option value="{{ $i }}" {{ old('prestaciones.0.anio', date('Y')) == $i ? 'selected' : '' }}>
                                                     {{ $i }}
                                                 </option>
@@ -528,7 +528,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </label>
                     <select class="form-select" name="prestaciones[${prestacionCount}][anio]" required>
                         <option value="">Seleccionar año...</option>
-                        @for($i = 2023; $i <= 2025; $i++)
+                        @for($i = 2023; $i <= 2035; $i++)
                             <option value="{{ $i }}">{{ $i }}</option>
                         @endfor
                     </select>

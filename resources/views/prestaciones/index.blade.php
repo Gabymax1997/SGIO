@@ -12,22 +12,25 @@
             <a href="{{ route('prestaciones.create') }}" class="btn btn-primary">
                 <i class="fas fa-plus me-1"></i> Nueva Prestación
             </a>
-            <div class="dropdown">
-                <button class="btn btn-success dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <div class="btn-group">
+                <a href="{{ route('prestaciones.export.reporte', request()->query()) }}" class="btn btn-success">
                     <i class="fas fa-file-excel me-1"></i> Exportar
+                </a>
+               <!-- <button type="button" class="btn btn-success dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="visually-hidden">Alternar exportación</span>
                 </button>
                 <ul class="dropdown-menu">
-                    <li>
-                        <a class="dropdown-item" href="{{ route('prestaciones.export.excel', request()->query()) }}">
-                            <i class="fas fa-list me-2"></i> Listado Completo (Excel)
-                        </a>
-                    </li>
                     <li>
                         <a class="dropdown-item" href="{{ route('prestaciones.export.reporte', request()->query()) }}">
                             <i class="fas fa-table me-2"></i> Reporte Consolidado
                         </a>
                     </li>
-                </ul>
+                    <li>
+                        <a class="dropdown-item" href="{{ route('prestaciones.export.excel', request()->query()) }}">
+                            <i class="fas fa-list me-2"></i> Listado Completo (Excel)
+                        </a>
+                    </li>
+                </ul> -->
             </div>
         </div>
     </div>
@@ -116,7 +119,7 @@
                 <div class="col-12 col-sm-6 col-lg-2">
                     <label class="form-label small text-muted">Año</label>
                     <select name="anio" class="form-select">
-                        @for($i = 2023; $i <= 2025; $i++)
+                        @for($i = 2023; $i <= 2035; $i++)
                             <option value="{{ $i }}" {{ request('anio', date('Y')) == $i ? 'selected' : '' }}>
                                 {{ $i }}
                             </option>
