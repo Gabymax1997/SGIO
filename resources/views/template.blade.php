@@ -183,6 +183,49 @@
                                             @endforeach
                                         </select>
                                     </div>
+                                    <div class="col-md-6 col-lg-2">
+                                        <label for="anio" class="form-label">Año</label>
+                                        <input type="number" id="anio" name="anio" class="form-control" min="2000" max="2100" value="{{ $anio }}">
+                                    </div>
+                                    <div class="col-md-6 col-lg-2">
+                                        <label for="mes_desde" class="form-label">Desde mes</label>
+                                        <select id="mes_desde" name="mes_desde" class="form-select">
+                                            <option value="">Todos</option>
+                                            @foreach(['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] as $numero => $mes)
+                                                <option value="{{ $numero + 1 }}" @selected($mesDesde === $numero + 1)>{{ $mes }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-lg-2">
+                                        <label for="mes_hasta" class="form-label">Hasta mes</label>
+                                        <select id="mes_hasta" name="mes_hasta" class="form-select">
+                                            <option value="">Todos</option>
+                                            @foreach(['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] as $numero => $mes)
+                                                <option value="{{ $numero + 1 }}" @selected($mesHasta === $numero + 1)>{{ $mes }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-lg-2">
+                                        <label for="region_id" class="form-label">Región</label>
+                                        <select id="region_id" name="region_id" class="form-select">
+                                            <option value="">Todas</option>
+                                            @foreach($regiones as $region)
+                                                <option value="{{ $region->id_regiones }}" @selected($regionId === $region->id_regiones)>Región {{ $region->numero }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-lg-3">
+                                        <label for="servicio_id" class="form-label">Hospital</label>
+                                        <select id="servicio_id" name="servicio_id" class="form-select">
+                                            <option value="">Todos</option>
+                                            @foreach($servicios as $servicio)
+                                                <option value="{{ $servicio->id_servicios }}" @selected($servicioId === $servicio->id_servicios)>{{ $servicio->nombre }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-lg-2">
+                                        <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                                    </div>
                                 </form>
                             </div>
                             <div class="card-body" style="height: 420px;">

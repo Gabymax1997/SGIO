@@ -49,6 +49,11 @@
 <body>
     <h1>Stock de {{ $servicio->nombre }}</h1>
 
+    <p><strong>Director/a:</strong> {{ $servicio->director ?? 'No especificado' }}</p>
+    <a href="{{ route('servicios.stock.pdf', ['id_servicios' => $servicio->id_servicios]) }}" target="_blank" rel="noopener">
+        Exportar stock en PDF
+    </a>
+
     @php $stockMinimo = 100; @endphp
 
     @if ($resultado->isEmpty())

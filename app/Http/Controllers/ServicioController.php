@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Servicio;
 use App\Models\Region;
 use App\Models\Medico;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -121,7 +122,22 @@ class ServicioController extends Controller
     public function mostrarStock($id_servicios)
     {
         $servicio = Servicio::findOrFail($id_servicios);
-        
+        $resultado = $this->obtenerStock($id_servicios);
+
+        return view('servicios.stock', compact('servicio', 'resultado'));
+    }
+
+    public function exportarStockPdf($id_servicios)
+    {
+        $servicio = Servicio::findOrFail($id_servicios);
+        $resultado = $this->obtenerStock($id_servicios);
+        $pdf = Pdf::loadView('servicios.stock_pdf', compact('servicio', 'resultado'));
+
+        return $pdf->download('stock-' . str($servicio->nombre)->slug() . '.pdf');
+    }
+
+    private function obtenerStock($id_servicios)
+    {
         $stock = DB::table('envios as e')
             ->select('e.id_producto', DB::raw('SUM(e.cantidad) as total_enviado'), 'e.id_servicios')
             ->where('e.id_servicios', $id_servicios)
@@ -143,7 +159,7 @@ class ServicioController extends Controller
             ->select('e.id_producto', 'pr.nombre_producto', 'e.id_servicios', 
                     DB::raw('e.total_enviado - COALESCE(c.total_consumido, 0) as stock_real'))
             ->get();
-        
-        return view('servicios.stock', compact('servicio', 'resultado'));
+
+        return $resultado;
     }
 }

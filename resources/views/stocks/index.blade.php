@@ -218,49 +218,40 @@
 <a href="{{ route('stocks.create') }}"class="btn-volver">
     Agregar nuevo producto
 </a>
+<a href="{{ route('productos.create') }}" class="btn-volver">
+    Crear producto
+</a>
 </form>
     {{-- Tabla de stocks --}}
     <h2>Listado de Stocks</h2>
     <table>
         <thead>
                 <tr>
-                    <th>Producto</th>
-                    <th>Especialidad</th>
-                    <th>Detalle</th>
-                    <th>Cantidad</th>
-                    <th>Fecha de Vencimiento</th>
+                    <th>Carga</th>
                     <th>Proveedor</th>
                     <th>CUIT</th>
                     <th>Fecha</th>
                     <th>Observaciones</th>
+                    
                     <th>Acciones</th>
                 </tr>
         </thead>
         <tbody>
             @forelse($stocks as $stock)
                 <tr>
-                    <td><strong>{{ $stock->producto }}</strong></td>
-                    <td>{{ $stock->especialidad ?? 'Sin especialidad' }}</td>
-                    <td>{{ $stock->detalle ?? 'Sin detalle' }}</td>
-                    <td>
-                        <span style="font-weight: bold; color: #28a745;">{{ $stock->cantidad }}</span>
-                    </td>
-                    <td>{{ \Carbon\Carbon::parse($stock->fecha_vencimiento)->format('d/m/Y') }}</td>
+                    <td><strong>Carga #{{ $stock->id_stock_cabecera ?? $stock->stock_id }}</strong></td>
                     <td>{{ $stock->nombre ?? 'Sin nombre' }}</td>
                     <td>{{ $stock->cuit ?? '-' }}</td>
                     <td>{{ isset($stock->fecha) ? \Carbon\Carbon::parse($stock->fecha)->format('d/m/Y') : '-' }}</td>
                     <td>{{ $stock->observaciones ?? 'Sin observaciones' }}</td>
+                    
                     <td>
-                        <form action="{{ route('stocks.destroy', $stock->stock_id) }}" method="POST" onsubmit="return confirm('¿Estás seguro de eliminar este producto del stock?');" style="display: inline;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn-eliminar">Eliminar</button>
-                        </form>
+                        <a href="{{ route('stocks.detalle', $stock) }}">Administrar carga</a>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" style="text-align:center;">No hay productos en el stock</td>
+                    <td colspan="7" style="text-align:center;">No hay cargas en el stock</td>
                 </tr>
             @endforelse
         </tbody>

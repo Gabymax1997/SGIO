@@ -1,394 +1,117 @@
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-<meta charset="UTF-8">
-<title>Agregar Stock</title>
-
-<style>
-
-body {
-    font-family: Arial, sans-serif;
-    margin:20px;
-    background:#f8f9fa;
-}
-
-
-h1 {
-    text-align:center;
-    color:#2c3e50;
-}
-
-
-form {
-    background:white;
-    width:50%;
-    margin:auto;
-    padding:20px;
-    border-radius:8px;
-    box-shadow:0 0 10px rgba(0,0,0,0.1);
-}
-
-
-.form-group {
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    margin-bottom:15px;
-
-}
-
-
-label {
-
-    width:150px;
-    font-weight:bold;
-    text-align:right;
-    margin-right:10px;
-
-}
-
-
-input, select {
-
-    width:200px;
-    padding:8px;
-
-}
-
-
-button {
-
-    background:#007bff;
-    color:white;
-    border:none;
-    padding:10px 20px;
-    cursor:pointer;
-
-}
-
-
-.btn-volver {
-
-    display:block;
-    text-align:center;
-    margin-top:20px;
-
-}
-
-
-</style>
-
-</head>
-<script>
-
-function agregarProducto() {
-
-    let contenedor = document.getElementById("productos-container");
-
-    let primerProducto = document.querySelector(".producto-item");
-
-    let nuevo = primerProducto.cloneNode(true);
-
-    // Limpiar los input
-    nuevo.querySelectorAll("input").forEach(input => {
-        input.value = "";
-    });
-
-    // Reiniciar los select
-    nuevo.querySelectorAll("select").forEach(select => {
-        select.selectedIndex = 0;
-    });
-
-    contenedor.appendChild(nuevo);
-
-}
-
-</script>
-<script>
-
-function agregarProducto(){
-
-    let contenedor = document.getElementById('productos-container');
-
-    let bloque = document.querySelector('.producto-item');
-
-    let copia = bloque.cloneNode(true);
-
-    copia.querySelectorAll("input").forEach(function(input){
-
-        input.value="";
-
-    });
-
-    copia.querySelectorAll("select").forEach(function(select){
-
-        select.selectedIndex=0;
-
-    });
-
-    contenedor.appendChild(copia);
-
-}
-
-
-function eliminarProducto(boton){
-
-    let bloques=document.querySelectorAll(".producto-item");
-
-    if(bloques.length==1){
-
-        alert("Debe existir al menos un insumo.");
-
-        return;
-
-    }
-
-    boton.parentElement.parentElement.remove();
-
-}
-
-</script>
-<body>
-
-
-<h1>Agregar nuevo producto al stock</h1>
-
-
-<form action="{{ route('stocks.store') }}" method="POST">
-<div class="form-group">
-    <label>Proveedor:</label>
-    <input type="text" name="nombre" required>
-</div>
-
-<div class="form-group">
-    <label>CUIT:</label>
-    <input type="number" name="cuit" required>
-</div>
-
-<div class="form-group">
-    <label>Fecha:</label>
-    <input type="date" name="fecha" required>
-</div>
-
-<div class="form-group">
-    <label>Observaciones:</label>
-    <input type="text" name="observaciones">
-</div>
-
-<hr>
-
-<h2 style="text-align:center;">Insumos</h2>
-@csrf
-<div id="productos-container">
-
-    <div class="producto-item" style="border:1px solid #ccc; padding:15px; margin-bottom:20px;">
-
-        <div class="form-group">
+<form method="POST" action="{{ route('stocks.store') }}">
+    @csrf
+
+    {{-- Mostrar errores --}}
+    @if ($errors->any())
+        <div style="color: red;">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- Datos generales de la carga --}}
+    <label for="nombre">Proveedor:</label>
+    <input type="text" name="nombre" id="nombre" value="{{ old('nombre') }}">
+
+    <label for="cuit">CUIT:</label>
+    <input type="number" name="cuit" id="cuit" value="{{ old('cuit') }}">
+
+    <label for="fecha">Fecha:</label>
+    <input type="date" name="fecha" id="fecha" value="{{ old('fecha', date('Y-m-d')) }}" required>
+
+    <label for="observaciones">Observaciones:</label>
+    <input type="text" name="observaciones" id="observaciones" value="{{ old('observaciones') }}">
+
+    <hr>
+
+    {{-- Contenedor de productos --}}
+    <div id="productos">
+        <div class="producto">
             <label>Producto:</label>
-
-            <select name="producto[]" required>
-                <option value="">Seleccionar...</option>
-
+            <select name="productos[0][producto]" required>
+                <option value="">Seleccionar producto</option>
                 @foreach($productos as $producto)
-                    <option value="{{ $producto->nombre_producto }}">
+                    <option value="{{ $producto->nombre_producto }}" @selected(old('productos.0.producto') === $producto->nombre_producto)>
                         {{ $producto->nombre_producto }}
                     </option>
                 @endforeach
-
             </select>
-        </div>
 
-        <div class="form-group">
             <label>Especialidad:</label>
-
-            <select name="especialidad[]" required>
-                <option value="">Seleccionar...</option>
-                <option value="Cirugía">Cirugía</option>
-                <option value="Ortodoncia">Ortodoncia</option>
-                <option value="Prótesis">Prótesis</option>
-                <option value="Periodoncia">Periodoncia</option>
+            <select name="productos[0][especialidad]" required>
+                <option value="">Seleccionar especialidad</option>
+                @foreach(['Cirugía', 'Ortodoncia', 'Prótesis', 'Periodoncia'] as $especialidad)
+                    <option value="{{ $especialidad }}" @selected(old('productos.0.especialidad') === $especialidad)>
+                        {{ $especialidad }}
+                    </option>
+                @endforeach
             </select>
-        </div>
 
-        <div class="form-group">
             <label>Detalle:</label>
+            <input type="text" name="productos[0][detalle]" value="{{ old('productos.0.detalle') }}" placeholder="Descripción del producto">
 
-            <input type="text" name="detalle[]">
-        </div>
-
-        <div class="form-group">
             <label>Cantidad:</label>
+            <input type="number" name="productos[0][cantidad]" min="1" value="{{ old('productos.0.cantidad') }}" placeholder="Ej: 10" required>
 
-            <input type="number" name="cantidad[]" min="1" required>
+            <label>Fecha de vencimiento:</label>
+            <input type="date" name="productos[0][fecha_vencimiento]" value="{{ old('productos.0.fecha_vencimiento') }}">
+
+            <hr>
         </div>
-
-        <div class="form-group">
-            <label>Fecha vencimiento:</label>
-
-            <input type="date" name="fecha_vencimiento[]" required>
-        </div>
-
-        <div style="text-align:center;">
-            <button type="button" class="eliminar" onclick="eliminarProducto(this)">
-                Eliminar insumo
-            </button>
-        </div>
-
     </div>
 
-</div>
-
-<!--<div class="form-group">
-
-<label>Producto:</label>
-
-<select name="producto" required>
-
-<option value="">
-Seleccionar producto...
-</option>
-
-@foreach($productos as $producto)
-
-<option value="{{ $producto->nombre_producto }}">
-{{ $producto->nombre_producto }}
-</option>
-
-@endforeach
-
-</select>
-
-</div>
-
-
-
-<div class="form-group">
-
-<label>Especialidad:</label>
-
-<select name="especialidad" required>
-
-<option value="">
-Seleccionar...
-</option>
-
-<option value="Cirugía">
-Cirugía
-</option>
-
-<option value="Ortodoncia">
-Ortodoncia
-</option>
-
-<option value="Prótesis">
-Prótesis
-</option>
-
-<option value="Periodoncia">
-Periodoncia
-</option>
-
-</select>
-
-</div>
-
-
-
-<div class="form-group">
-
-<label>Detalle:</label>
-
-<input type="text" name="detalle">
-
-</div>
-
-
-
-<div class="form-group">
-
-<label>Cantidad:</label>
-
-<input type="number" name="cantidad" min="1" required>
-
-</div>
-
-
-
-<div class="form-group">
-
-<label>Fecha vencimiento:</label>
-
-<input type="date" name="fecha_vencimiento" required>
-
-</div>
-
-
-
-<div class="form-group">
-
-<label>Proveedor:</label>
-
-<input type="text" name="nombre">
-
-</div>
-
-
-
-<div class="form-group">
-
-<label>CUIT:</label>
-
-<input type="number" name="cuit">
-
-</div>
-
-
-
-<div class="form-group">
-
-<label>Fecha:</label>
-
-<input type="date" name="fecha">
-
-</div>
-
-
-
-<div class="form-group">
-
-<label>Observaciones:</label>
-
-<input type="text" name="observaciones">
-
-</div>
--->
-
-
-<div style="text-align:center; margin-top:20px;">
-
-    <button type="button" onclick="agregarProducto()">
-        + Agregar otro insumo
-    </button>
-
-</div>
-<button type="submit">
-Guardar Producto
-</button>
-
-</div>
-
-
+    <button type="button" id="agregarProducto">+ Agregar otro insumo</button>
+    <button type="submit">Guardar Stock</button>
 </form>
 
+<script>
+let index = 1;
 
+const productos = @json($productos);
+const especialidades = ['Cirugía', 'Ortodoncia', 'Prótesis', 'Periodoncia'];
 
-<a class="btn-volver" href="{{ route('stocks.index') }}">
-Volver al Stock
-</a>
+document.getElementById('agregarProducto').addEventListener('click', function() {
+    const contenedor = document.getElementById('productos');
+    const nuevo = document.createElement('div');
+    nuevo.classList.add('producto');
 
+    const opcionesProducto = productos.map(producto =>
+        `<option value="${producto.nombre_producto}">${producto.nombre_producto}</option>`
+    ).join('');
+    const opcionesEspecialidad = especialidades.map(especialidad =>
+        `<option value="${especialidad}">${especialidad}</option>`
+    ).join('');
 
-</body>
+    nuevo.innerHTML = `
+        <label>Producto:</label>
+        <select name="productos[${index}][producto]" required>
+            <option value="">Seleccionar producto</option>
+            ${opcionesProducto}
+        </select>
 
-</html>
+        <label>Especialidad:</label>
+        <select name="productos[${index}][especialidad]" required>
+            <option value="">Seleccionar especialidad</option>
+            ${opcionesEspecialidad}
+        </select>
+
+        <label>Detalle:</label>
+        <input type="text" name="productos[${index}][detalle]" placeholder="Descripción del producto">
+
+        <label>Cantidad:</label>
+        <input type="number" name="productos[${index}][cantidad]" min="1" placeholder="Ej: 10" required>
+
+        <label>Fecha de vencimiento:</label>
+        <input type="date" name="productos[${index}][fecha_vencimiento]">
+
+        <button type="button" onclick="this.parentElement.remove()">Eliminar</button>
+        <hr>
+    `;
+
+    contenedor.appendChild(nuevo);
+    index++;
+});
+</script>

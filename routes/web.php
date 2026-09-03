@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use App\Models\Servicio;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\EnvioController;
 use App\Http\Controllers\ServicioController;
 use App\Http\Controllers\MedicoController;
@@ -20,15 +21,48 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
         ->orderBy('nombre_producto')
         ->get(['id_producto', 'nombre_producto']);
     $productoId = $request->integer('producto_id') ?: null;
+    $anio = $request->integer('anio', date('Y'));
+    $mesDesde = $request->integer('mes_desde');
+    $mesHasta = $request->integer('mes_hasta');
+    $mesesNombres = [
+        1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
+        5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
+        9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
+    ];
+
+    if ($mesDesde && $mesHasta && $mesDesde > $mesHasta) {
+        [$mesDesde, $mesHasta] = [$mesHasta, $mesDesde];
+    }
+
+    $mesesFiltrados = $mesDesde && $mesHasta
+        ? array_slice($mesesNombres, $mesDesde - 1, $mesHasta - $mesDesde + 1, true)
+        : array_values($mesesNombres);
+    $fechaDesde = $mesDesde ? sprintf('%04d-%02d-01', $anio, $mesDesde) : null;
+    $fechaHasta = $mesHasta ? date('Y-m-t', strtotime(sprintf('%04d-%02d-01', $anio, $mesHasta))) : null;
+    $regionId = $request->integer('region_id') ?: null;
+    $servicioId = $request->integer('servicio_id') ?: null;
+    $productoNombre = $productoId
+        ? $productos->firstWhere('id_producto', $productoId)?->nombre_producto
+        : null;
 
     $envios = DB::table('envios')
-        ->when($productoId, fn ($query) => $query->where('id_producto', $productoId))
-        ->select('id_servicios', DB::raw('SUM(cantidad) as total_enviado'))
-        ->groupBy('id_servicios');
+        ->join('servicios as es', 'es.id_servicios', '=', 'envios.id_servicios')
+        ->when($productoId, fn ($query) => $query->where('envios.id_producto', $productoId))
+        ->when($productoNombre, fn ($query) => $query->where('envios.producto', $productoNombre))
+        ->when($fechaDesde, fn ($query) => $query->whereBetween('envios.fecha_envio', [$fechaDesde, $fechaHasta]))
+        ->when($regionId, fn ($query) => $query->where('es.id_regiones', $regionId))
+        ->when($servicioId, fn ($query) => $query->where('envios.id_servicios', $servicioId))
+        ->select('envios.id_servicios', DB::raw('SUM(envios.cantidad) as total_enviado'))
+        ->groupBy('envios.id_servicios');
 
     $consumo = DB::table('consumos_prestaciones as cp')
         ->join('prestaciones as p', 'p.codigo', '=', 'cp.codigo_prestacion')
+        ->join('servicios as ps', 'ps.id_servicios', '=', 'p.servicio_id')
         ->when($productoId, fn ($query) => $query->where('cp.producto_id', $productoId))
+        ->when($mesDesde && $mesHasta, fn ($query) => $query->where('p.anio', $anio)->whereIn('p.mes', $mesesFiltrados))
+        ->when(!$mesDesde || !$mesHasta, fn ($query) => $query->where('p.anio', $anio))
+        ->when($regionId, fn ($query) => $query->where('ps.id_regiones', $regionId))
+        ->when($servicioId, fn ($query) => $query->where('p.servicio_id', $servicioId))
         ->select('p.servicio_id', DB::raw('SUM(cp.cantidad * p.cantidad) as total_consumido'))
         ->groupBy('p.servicio_id');
 
@@ -44,14 +78,25 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
         ->orderByDesc(DB::raw('COALESCE(e.total_enviado, 0)'))
         ->get();
 
-    return view('template', compact('comparacionPorServicio', 'productos', 'productoId'));
+    $regiones = DB::table('regiones')->orderBy('numero')->get(['id_regiones', 'numero']);
+    $servicios = DB::table('servicios')->orderBy('nombre')->get(['id_servicios', 'nombre']);
+
+    return view('template', compact(
+        'comparacionPorServicio', 'productos', 'productoId', 'anio', 'mesDesde',
+        'mesHasta', 'regionId', 'servicioId', 'regiones', 'servicios'
+    ));
 })->name('dashboard');
 
 // stock
 Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');
 Route::get('/stocks/create', [StockController::class, 'create'])->name('stocks.create');
 Route::post('/stocks', [StockController::class, 'store'])->name('stocks.store');
+Route::get('/stocks/{stock}/detalle', [StockController::class, 'detalle'])->name('stocks.detalle');
 Route::delete('/stocks/{id}', [StockController::class, 'destroy'])->name('stocks.destroy');
+
+// productos
+Route::get('/productos/create', [ProductoController::class, 'create'])->name('productos.create');
+Route::post('/productos', [ProductoController::class, 'store'])->name('productos.store');
 
 
 // envios
@@ -67,6 +112,7 @@ Route::get('/envios/{cabecera}/pdf', [EnvioController::class, 'detallePdf'])
 // servicios
 Route::resource('servicios', ServicioController::class);
 Route::get('/servicios/{id_servicios}/stock', [ServicioController::class, 'mostrarStock'])->name('servicios.stock');
+Route::get('/servicios/{id_servicios}/stock/pdf', [ServicioController::class, 'exportarStockPdf'])->name('servicios.stock.pdf');
 
 // médicos
 Route::get('/medicos/{id_medico}', [MedicoController::class, 'show'])->name('medicos.show');

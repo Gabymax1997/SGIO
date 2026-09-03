@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Stock;
 use Illuminate\Support\Facades\DB;
+use App\Models\StockCabecera;
 
 class StockController extends Controller
 {
@@ -36,7 +37,12 @@ class StockController extends Controller
         $query->whereDate('fecha_vencimiento', $request->fecha_vencimiento);
     }
 
-    $stocks = $query
+    $stockIds = (clone $query)
+        ->whereNotNull('id_stock_cabecera')
+        ->selectRaw('MAX(stocks.stock_id) as stock_id')
+        ->groupBy('id_stock_cabecera');
+
+    $stocks = Stock::whereIn('stock_id', $stockIds)
         ->orderBy('stock_id', 'desc')
         ->paginate(20)
         ->appends($request->query());
@@ -60,52 +66,60 @@ public function create()
 
     return view('stocks.create', compact('productos'));
 }
+
+public function detalle(Stock $stock)
+{
+    $stocks = Stock::query()
+        ->where('id_stock_cabecera', $stock->id_stock_cabecera)
+        ->orderBy('stock_id')
+        ->get();
+
+    return view('stocks.detalle', compact('stock', 'stocks'));
+}
+
     public function store(Request $request)
     {
         $request->validate([
-    'producto' => 'required|array',
-    'producto.*' => 'required|string|max:255',
+    'productos' => 'required|array|min:1',
+    'productos.*.producto' => 'required|string|max:255',
+    'productos.*.especialidad' => 'required|string|max:255',
+    'productos.*.detalle' => 'nullable|string',
+    'productos.*.cantidad' => 'required|integer|min:1',
+    'productos.*.fecha_vencimiento' => 'nullable|date',
 
-    'especialidad' => 'required|array',
-    'especialidad.*' => 'required|string|max:255',
-
-    'detalle' => 'nullable|array',
-    'detalle.*' => 'nullable|string',
-
-    'cantidad' => 'required|array',
-    'cantidad.*' => 'required|integer|min:1',
-
-    'fecha_vencimiento' => 'required|array',
-    'fecha_vencimiento.*' => 'required|date',
-
-    'nombre' => 'required|string|max:255',
-    'cuit' => 'required',
+    'nombre' => 'nullable|string|max:255',
+    'cuit' => 'nullable',
     'fecha' => 'required|date',
     'observaciones' => 'nullable|string',
 ]);
-        foreach ($request->producto as $i => $producto) {
+        $stockIds = [];
+        foreach ($request->productos as $productoData) {
 
-    Stock::create([
+    $stock = Stock::create([
 
-        'producto' => $producto,
+        'producto' => $productoData['producto'],
 
-        'especialidad' => $request->especialidad[$i],
+        'especialidad' => $productoData['especialidad'],
 
-        'detalle' => $request->detalle[$i] ?? '',
+        'detalle' => $productoData['detalle'] ?? '',
 
-        'cantidad' => $request->cantidad[$i],
+        'cantidad' => $productoData['cantidad'],
 
-        'fecha_vencimiento' => $request->fecha_vencimiento[$i],
+        'fecha_vencimiento' => $productoData['fecha_vencimiento'] ?? null,
 
         // Datos generales
         'nombre' => $request->nombre,
         'cuit' => $request->cuit,
         'fecha' => $request->fecha,
         'observaciones' => $request->observaciones,
-
     ]);
+            $stockIds[] = $stock->stock_id;
 
 }
+
+        $cabecera = StockCabecera::create(['stock_id' => $stockIds[0]]);
+        Stock::whereIn('stock_id', $stockIds)
+            ->update(['id_stock_cabecera' => $cabecera->id_stock_cabecera]);
 
         return redirect()->route('stocks.index')->with('success', 'Producto agregado al stock exitosamente.');
     }

@@ -13,7 +13,7 @@ class Stock extends Model
 
     protected $primaryKey = 'stock_id';
      
-    protected $fillable = ['producto', 'especialidad', 'detalle', 'cantidad', 'fecha_vencimiento','nombre', 'cuit', 'fecha', 'observaciones'];
+    protected $fillable = ['producto', 'especialidad', 'detalle', 'cantidad', 'fecha_vencimiento', 'nombre', 'cuit', 'fecha', 'observaciones', 'id_stock_cabecera'];
 
 
 }
